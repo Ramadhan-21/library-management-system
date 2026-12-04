@@ -5,7 +5,8 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import Navbar from './components/Navbar'; 
 import SpaceBookingPage from './pages/SpaceBookingPage'; 
-import ProtectedRoute from './components/ProtectedRoute';     
+import ProtectedRoute from './components/ProtectedRoute'; 
+import AdminDashboard from './pages/AdminDashboard';    
 
 // Import the provider we just created
 import { ReadingListProvider } from './context/ReadingListContext';
@@ -23,6 +24,7 @@ function App() {
          <Route path="/login" element={<LoginPage />} />       
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/space-booking" element={<ProtectedRoute><SpaceBookingPage /></ProtectedRoute>}/>
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
     </ReadingListProvider>
   );

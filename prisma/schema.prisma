@@ -4,7 +4,81 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL") // <-- ADDED THIS
+  url      = env("DATABASE_URL")
+}
+
+model Book {
+  id             Int             @id @default(autoincrement())
+  title          String
+  author         String
+  isbn           String          @unique
+  totalCopies    Int
+  createdAt      DateTime        @default(now())
+  genreId        Int
+  genre          Genre           @relation(fields: [genreId], references: [id])
+  borrowRequests BorrowRequest[]
+  reviews        Review[]
+}
+
+model Genre {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  books Book[]
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  name           String
+  password       String
+  role           Role            @default(MEMBER)
+  createdAt      DateTime        @default(now())
+  bookings       Booking[]
+  borrowRequests BorrowRequest[]
+  reviews        Review[]
+}
+
+model Review {
+  id        Int      @id @default(autoincrement())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  bookId    Int
+  userId    Int
+  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BorrowRequest {
+  id          Int          @id @default(autoincrement())
+  status      BorrowStatus @default(PENDING)
+  requestDate DateTime     @default(now())
+  dueDate     DateTime
+  returnDate  DateTime?
+  fineAmount  Float        @default(0.0)
+  userId      Int
+  bookId      Int
+  book        Book         @relation(fields: [bookId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+}
+
+model Space {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  capacity Int
+  bookings Booking[]
+}
+
+model Booking {
+  id        Int           @id @default(autoincrement())
+  status    BookingStatus @default(CONFIRMED)
+  startTime DateTime
+  endTime   DateTime
+  createdAt DateTime      @default(now())
+  userId    Int
+  spaceId   Int
+  space     Space         @relation(fields: [spaceId], references: [id])
+  user      User          @relation(fields: [userId], references: [id])
 }
 
 enum Role {
@@ -13,49 +87,14 @@ enum Role {
   MEMBER
 }
 
-model Book {
-  id          Int      @id @default(autoincrement())
-  title       String
-  author      String   // <-- ADDED
-  isbn        String   @unique
-  totalCopies Int      // <-- ADDED
-  createdAt   DateTime @default(now())
-  
-  // Relations
-  genreId     Int      // <-- ADDED (Direct link for easy filtering)
-  genre       Genre    @relation(fields: [genreId], references: [id])
-  reviews     Review[]
+enum BorrowStatus {
+  PENDING
+  APPROVED
+  RETURNED
+  REJECTED
 }
 
-model Genre {
-  id    Int    @id @default(autoincrement())
-  name  String @unique
-  books Book[] 
-}
-
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  name      String
-  password  String   // <-- ADDED (Required for Auth)
-  role      Role     @default(MEMBER)
-  createdAt DateTime @default(now())
-  
-  // Relations
-  reviews   Review[]
-}
-
-// STRETCH GOAL: Review Model
-model Review {
-  id        Int      @id @default(autoincrement())
-  rating    Int      
-  comment   String?
-  createdAt DateTime @default(now())
-
-  // Relations
-  bookId    Int
-  book      Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
-  
-  userId    Int
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
 }

@@ -26,10 +26,18 @@ function Navbar() {
 
       <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
         {/* Reading List Count */}
-        <span>My List ({state.readingList.length})</span>
+        {/* <span>My List ({state.readingList.length})</span> */}
         <Link to="/space-booking" style={{ color: 'white', textDecoration: 'none' }}>Book a Space</Link>
 
         {/* Authentication Links */}
+             {/* Show Admin Link only if logged in */}
+        {isLoggedIn && (
+          <Link to="/admin" style={{ color: 'gold', textDecoration: 'none', fontWeight: 'bold' }}>
+            Admin Dashboard
+          </Link>
+        )}
+       {/* Reading List Count */}
+        <span>My List ({state.readingList.length})</span>
         {isLoggedIn ? (
           <button 
             onClick={() => {
