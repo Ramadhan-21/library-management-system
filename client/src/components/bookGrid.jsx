@@ -26,6 +26,7 @@ function BookGrid({ searchQuery, genre }) {
         }
 
         const data = await response.json();
+        console.log("DATA FROM BACKEND:", data);
         setBooks(data);
       } catch (err) {
         setError(err.message);
@@ -52,7 +53,7 @@ function BookGrid({ searchQuery, genre }) {
     }}>
       {books.map((book) => (
         // Rubric requirement: key prop equal to the book's id
-        <BookCard key={book.id} book={book} /> 
+        <BookCard key={book._id} book={book} /> 
       ))}
     </div>
   );
